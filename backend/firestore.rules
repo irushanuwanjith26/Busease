@@ -1,0 +1,114 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Helper function to check user role
+    function hasRole(role) {
+      return isAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+    
+    // Users collection - FIXED for registration
+    match /users/{userId} {
+      // Allow read if authenticated and (own profile OR operator OR admin)
+      allow read: if isAuthenticated() && (
+        request.auth.uid == userId ||
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['operator', 'admin']
+      );
+      
+      // Allow create during registration - user must be creating their own document
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      
+      // Allow update of own profile
+      allow update: if isAuthenticated() && request.auth.uid == userId;
+      
+      // Only admin can delete
+      allow delete: if isAuthenticated() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    // Operators collection
+    match /operators/{operatorId} {
+      allow read: if isAuthenticated();
+      allow create: if hasRole('admin');
+      allow update: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        hasRole('admin')
+      );
+      allow delete: if hasRole('admin');
+    }
+    
+    // Buses collection
+    match /buses/{busId} {
+      allow read: if true; // Public read
+      allow create: if hasRole('operator') || hasRole('admin');
+      allow update: if isAuthenticated() && (
+        resource.data.operatorId == request.auth.uid ||
+        hasRole('admin')
+      );
+      allow delete: if hasRole('admin');
+    }
+    
+    // Routes collection
+    match /routes/{routeId} {
+      allow read: if true; // Public read
+      allow create: if hasRole('operator') || hasRole('admin');
+      allow update: if hasRole('operator') || hasRole('admin');
+      allow delete: if hasRole('admin');
+    }
+    
+    // Schedules collection
+    match /schedules/{scheduleId} {
+      allow read: if true; // Public read
+      allow create: if hasRole('operator') || hasRole('admin');
+      allow update: if isAuthenticated() && (
+        resource.data.operatorId == request.auth.uid ||
+        hasRole('admin')
+      );
+      allow delete: if hasRole('admin');
+    }
+    
+    // Seats collection
+    match /seats/{seatId} {
+      allow read: if true; // Public read for seat availability
+      allow write: if false; // Only backend can modify
+    }
+    
+    // Bookings collection
+    match /bookings/{bookingId} {
+      allow read: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        hasRole('operator') ||
+        hasRole('admin')
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        hasRole('admin')
+      );
+      allow delete: if hasRole('admin');
+    }
+    
+    // Payments collection
+    match /payments/{paymentId} {
+      allow read: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid ||
+        hasRole('admin')
+      );
+      allow write: if false; // Only backend can modify
+    }
+    
+    // Notifications collection
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create, delete: if false; // Only backend can create/delete
+    }
+  }
+}

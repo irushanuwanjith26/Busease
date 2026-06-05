@@ -1,0 +1,71 @@
+# .gitignore
+
+# Backend
+backend/node_modules/
+backend/lib/
+backend/.env.*
+backend/.env
+!backend/.env.example
+backend/package-lock.json
+backend/package-lock.json
+backend/*.log
+backend/.firebase/
+backend/dist/
+backend/.DS_Store
+backend/serviceAccountKey.json
+backend/.vscode/
+
+
+# Flutter
+flutter_app/.dart_tool/
+flutter_app/.flutter-plugins
+flutter_app/.flutter-plugins-dependencies
+flutter_app/.packages
+flutter_app/build/
+flutter_app/.env.*
+!flutter_app/.env.example
+flutter_app/.env
+flutter_app/pubspec.lock
+flutter_app/.ios/
+flutter_app/.android/
+flutter_app/busease_passenger.iml
+flutter_app/android/busease_passenger_android.iml
+flutter_app/ios/busease_passenger_ios.iml
+flutter_app/.DS_Store
+flutter_app/android/app/build.gradle.kts
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# web
+operator_web/node_modules
+operator_web/.pnp
+operator_web/.pnp.*
+operator_web/.yarn/*
+!operator_web/.yarn/patches
+!operator_web/.yarn/plugins
+!operator_web/.yarn/releases
+!operator_web/.yarn/versions
+operator_web/coverage
+operator_web/.next/
+operator_web/out/
+/build
+operator_web/.DS_Store
+operator_web/*.pem
+operator_web/npm-debug.log*
+operator_web/yarn-debug.log*
+operator_web/yarn-error.log*
+operator_web/.pnpm-debug.log*
+operator_web/.env*
+!operator_web/.env.sample
+operator_web/.vercel
+operator_web/*.tsbuildinfo
+operator_web/next-env.d.ts
